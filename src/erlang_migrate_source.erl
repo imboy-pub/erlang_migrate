@@ -6,14 +6,14 @@
 -export([scan/1, read_sql/2]).
 
 -type migration() :: #{version := integer(), title := binary(),
-                       up_file := file:filename(), down_file := file:filename() | undefined}.
+                       up_file := file:filename_all(), down_file := file:filename_all() | undefined}.
 -export_type([migration/0]).
 
 %% Scan dir for migrations, return sorted ascending list.
 %% Any *.up.sql file whose {version}_{title} prefix does not parse is an
 %% error, not silently skipped — a mistyped migration name must never
 %% result in the migration being invisibly skipped.
--spec scan(Dir :: file:filename()) -> {ok, [migration()]} | {error, term()}.
+-spec scan(Dir :: file:filename_all()) -> {ok, [migration()]} | {error, term()}.
 scan(Dir) ->
     case file:list_dir(Dir) of
         {error, Reason} -> {error, {dir_not_found, Dir, Reason}};
@@ -30,7 +30,7 @@ scan(Dir) ->
     end.
 
 %% Read SQL content from file.
--spec read_sql(File :: file:filename(), Direction :: up | down) ->
+-spec read_sql(File :: file:filename_all(), Direction :: up | down) ->
     {ok, binary()} | {error, term()}.
 read_sql(File, _Direction) ->
     case file:read_file(File) of
